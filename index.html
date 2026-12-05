@@ -72,6 +72,10 @@
         button:active {
             transform: scale(0.98);
         }
+        button:disabled {
+            background-color: #b2bec3;
+            cursor: not-allowed;
+        }
         .hidden { display: none !important; }
         input {
             width: 100%;
@@ -110,7 +114,7 @@
             text-align: left;
             font-size: 14px;
         }
-        th { backgroundColor: #f1f2f6; }
+        th { background-color: #f1f2f6; }
     </style>
 </head>
 <body>
@@ -151,20 +155,20 @@
 
             <div class="card" id="activation-card">
                 <h3>আইডি অ্যাক্টিভেশন</h3>
-                <p>উইথড্র করতে ৳৭২৫ দিয়ে আইডি অ্যাক্টিভ করুন。</p>
+                <p>টাকা তুলতে ৳৫২৫ দিয়ে আইডি অ্যাক্টিভ করুন।</p>
                 <button style="background-color: var(--accent);" onclick="requestActivation()">অ্যাক্টিভেশনের জন্য আবেদন</button>
             </div>
 
             <div class="card">
                 <h3>আপনার রেফারেল লিংক</h3>
-                <p>লিংক শেয়ার করে মেম্বার অ্যাড করুন。</p>
+                <p>লিংক শেয়ার করে মেম্বার অ্যাড করুন।</p>
                 <input type="text" id="ref-link" readonly>
                 <div style="display: flex; gap: 10px;">
                     <button onclick="copyRefLink()">কপি লিংক</button>
                     <button style="background-color: #0984e3;" onclick="shareRefLink()">শেয়ার</button>
                 </div>
             </div>
-            
+
             <div class="card">
                 <h3>রেফারেল মেম্বার তালিকা</h3>
                 <table>
@@ -182,9 +186,10 @@
         <div id="tab-tasks" class="hidden">
             <div class="card">
                 <h3>দৈনিক ভিডিও অ্যাডস</h3>
-                <p>প্রতিদিন ১০টি ভিডিও দেখা যাবে। প্রতিটি ভিডিওর জন্য ৳১০。</p>
+                <p>প্রতিদিন ১০টি ভিডিও দেখা যাবে। প্রতিটি ভিডিওর জন্য ৳২৫।</p>
                 <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">দেখা হয়েছে: <span id="ad-count">0</span>/10 টি</div>
-                <button id="watch-ad-btn" style="background-color: var(--accent);" onclick="watchAd()">ভিডিও দেখুন</button>
+                <button id="watch-ad-btn" style="background-color: var(--accent);" onclick="startAdTimer()">ভিডিও দেখুন</button>
+                <div id="timer-display" style="text-align: center; font-size: 20px; font-weight: bold; color: var(--primary); margin-top: 15px; display: none;"></div>
             </div>
         </div>
 
@@ -215,14 +220,12 @@
 </div>
 
 <script>
-    // অ্যাপের ডাটাবেস (লোকাল স্টোরেজ)
     let users = JSON.parse(localStorage.getItem('users')) || {};
     let currentUserPhone = null;
     let isRegisterMode = false;
-    const ADMIN_PASS = "tamim5532"; // আপনার নির্ধারিত অ্যাডমিন পাসওয়ার্ড
-    const ADMIN_PHONE = "01700000000"; // অ্যাডমিন ফোন নম্বর
+    const ADMIN_PASS = "tamim5532";
+    const ADMIN_PHONE = "01700000000";
 
-    // ডিফল্ট অ্যাডমিন তৈরি
     if (!users[ADMIN_PHONE]) {
         users[ADMIN_PHONE] = {
             phone: ADMIN_PHONE,
@@ -245,7 +248,7 @@
         const btn = document.getElementById('auth-submit-btn');
         const title = document.getElementById('auth-title');
         const toggleText = document.getElementById('auth-toggle-text');
-        
+
         if (isRegisterMode) {
             title.innerText = "নতুন অ্যাকাউন্ট রেজিস্ট্রেশন";
             btn.innerText = "রেজিস্ট্রেশন করুন";
@@ -261,7 +264,7 @@
         const phone = document.getElementById('phone').value.trim();
         const password = document.getElementById('password').value.trim();
 
-        if(!phone || !password) {
+        if (!phone || !password) {
             alert('দয়া করে ফোন নম্বর ও পাসওয়ার্ড দিন');
             return;
         }
@@ -271,18 +274,18 @@
                 alert('এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে');
                 return;
             }
-            // নতুন ইউজার তৈরি (৳১০০ বোনাসসহ)
+            // নতুন ইউজার রেজিস্ট্রেশনে ৫০০ টাকা বোনাস
             users[phone] = {
                 phone: phone,
                 password: password,
-                balance: 100.00,
+                balance: 500.00,
                 status: 'inactive',
                 referrals: [],
                 adsToday: 0,
                 lastAdDate: ''
             };
             saveUsers();
-            alert('সফলভাবে রেজিস্ট্রেশন করেছেন! ১০০ টাকা বোনাস পেয়েছেন।');
+            alert('সফলভাবে রেজিস্ট্রেশন করেছেন! ৫০০ টাকা বোনাস পেয়েছেন।');
         } else {
             if (!users[phone] || users[phone].password !== password) {
                 alert('ভুল ফোন নম্বর বা পাসওয়ার্ড');
@@ -303,7 +306,7 @@
         const user = users[currentUserPhone];
         document.getElementById('display-balance').innerText = user.balance.toFixed(2);
         document.getElementById('user-info').innerText = `${user.phone} (${user.status})`;
-        
+
         const statusBadge = document.getElementById('status-badge');
         const actCard = document.getElementById('activation-card');
         if (user.status === 'active') {
@@ -314,11 +317,9 @@
             actCard.classList.remove('hidden');
         }
 
-        // রেফারেল লিংক সেটআপ
         const refLink = `${window.location.origin}${window.location.pathname}?ref=${currentUserPhone}`;
         document.getElementById('ref-link').value = refLink;
 
-        // রেফারেল লিস্ট আপডেট
         const listBody = document.getElementById('ref-list-body');
         listBody.innerHTML = '';
         if (user.referrals.length === 0) {
@@ -342,27 +343,26 @@
     function shareRefLink() {
         const text = "আমার রেফারেল লিংকে জয়েন করুন: " + document.getElementById("ref-link").value;
         if (navigator.share) {
-            navigator.share({title: 'WorkEarn BDT', text: text}).catch(() => {});
+            navigator.share({ title: 'WorkEarn BDT', text: text }).catch(() => {});
         } else {
             copyRefLink();
         }
     }
 
-    // URL প্যারামিটার থেকে রেফারেল চেক
     window.onload = function() {
         const urlParams = new URLSearchParams(window.location.search);
         const refParam = urlParams.get('ref');
         if (refParam && users[refParam] && !localStorage.getItem('registered_by_ref')) {
             alert(refParam + " এর আমন্ত্রণে এসেছেন। রেজিস্ট্রেশন করলে বোনাস পাবেন।");
             localStorage.setItem('registered_by_ref', refParam);
-            toggleAuthMode(); // রেজিস্ট্রেশন মোডে নিয়ে যাওয়া
+            toggleAuthMode();
         }
     };
 
     function switchTab(tabName) {
         document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        
+
         document.getElementById(`tab-${tabName}`).classList.remove('hidden');
         event.currentTarget.classList.add('active');
 
@@ -386,33 +386,58 @@
         document.getElementById('watch-ad-btn').disabled = user.adsToday >= 10;
     }
 
-    function watchAd() {
+    function startAdTimer() {
+        const user = users[currentUserPhone];
+        if (user.adsToday >= 10) return;
+
+        const btn = document.getElementById('watch-ad-btn');
+        const timerDisplay = document.getElementById('timer-display');
+        btn.disabled = true;
+        timerDisplay.style.display = 'block';
+
+        let seconds = 30;
+        timerDisplay.innerText = `ভিডিও শেষ হতে বাকি: ${seconds} সেকেন্ড`;
+
+        const interval = setInterval(() => {
+            seconds--;
+            if (seconds > 0) {
+                timerDisplay.innerText = `ভিডিও শেষ হতে বাকি: ${seconds} সেকেন্ড`;
+            } else {
+                clearInterval(interval);
+                timerDisplay.style.display = 'none';
+                btn.disabled = false;
+                completeAd();
+            }
+        }, 1000);
+    }
+
+    function completeAd() {
         const user = users[currentUserPhone];
         if (user.adsToday < 10) {
             user.adsToday++;
-            user.balance += 10.00; // প্রতি ভিডিও ১০ টাকা
+            user.balance += 25.00;
             saveUsers();
             updateAdUI();
-            alert('অভিনন্দন! ১০ টাকা যোগ হয়েছে।');
+            alert('অভিনন্দন! ২৫ টাকা যোগ হয়েছে।');
         }
     }
 
     function requestActivation() {
         const user = users[currentUserPhone];
-        if(user.status === 'active') {
+        if (user.status === 'active') {
             alert('আপনার আইডি ইতিমধ্যে অ্যাক্টিভ আছে।');
             return;
         }
         user.status = 'activation_pending';
         saveUsers();
-        alert('অ্যাক্টিভেশনের আবেদন জমা দেওয়া হয়েছে। অ্যাডমিন চেক করবেন।');
+        alert('৫২৫ টাকা দিয়ে আইডি অ্যাক্টিভেশনের আবেদন জমা দেওয়া হয়েছে। অ্যাডমিন চেক করবেন।');
         updateDashboard();
     }
 
     function requestWithdraw() {
         const user = users[currentUserPhone];
         if (user.status !== 'active') {
-            alert('উইথড্র করতে প্রথমে আইডি অ্যাক্টিভ করুন।');
+            alert('আইডি অ্যাক্টিভ না করলে টাকা তুলতে পারবেন না। ৫২৫ টাকা দিয়ে আইডি অ্যাক্টিভ করুন।');
             return;
         }
         const amount = parseFloat(document.getElementById('withdraw-amount').value);
@@ -433,7 +458,7 @@
     function updateAdminUI() {
         const actList = document.getElementById('admin-activation-list');
         const withList = document.getElementById('admin-withdraw-list');
-        
+
         actList.innerHTML = '';
         withList.innerHTML = '';
 
@@ -447,17 +472,16 @@
                 actList.innerHTML += `<div style="margin:5px 0; border-bottom:1px solid #ccc;">${phone} <button onclick="approveActivation('${phone}')">অ্যাক্টিভ করুন</button></div>`;
             }
         }
-        if(!pendingActs) actList.innerHTML = "কোনো অ্যাক্টিভেশন রিকোয়েস্ট নেই";
-        if(!pendingWiths) withList.innerHTML = "কোনো উইথড্র রিকোয়েস্ট নেই";
+        if (!pendingActs) actList.innerHTML = "কোনো অ্যাক্টিভেশন রিকোয়েস্ট নেই";
+        if (!pendingWiths) withList.innerHTML = "কোনো উইথড্র রিকোয়েস্ট নেই";
     }
 
     function approveActivation(phone) {
-        if(users[phone]) {
+        if (users[phone]) {
             users[phone].status = 'active';
-            // রেফারারকে বোনাস দেওয়া (যদি থাকে)
-            for(let p in users) {
-                if(users[p].referrals.includes(phone)) {
-                    users[p].balance += 125; // রেফার বোনাস
+            for (let p in users) {
+                if (users[p].referrals.includes(phone)) {
+                    users[p].balance += 125;
                     break;
                 }
             }
@@ -476,4 +500,5 @@
 </body>
 </html>
 
-  
+
+    
